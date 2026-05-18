@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public interface DataStore {
 
-    boolean crearPlayer(String username, String password);
+    void crearPlayer(String username, String password) throws PlayerException;
 
     Player buscarPlayer(String username);
 

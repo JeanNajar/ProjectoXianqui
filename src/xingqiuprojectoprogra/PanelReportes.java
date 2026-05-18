@@ -82,7 +82,7 @@ public class PanelReportes extends JPanel {
         p.add(encabezado("RANKING DE JUGADORES"));
         p.add(Box.createVerticalStrut(14));
 
-        JLabel cab = new JLabel(String.format("%-5s  %-20s  %-38s", "#", "USERNAME", "PUNTOS"));
+        JLabel cab = new JLabel(String.format("%-5s  %-20s  %-58s", "#", "USERNAME", "PUNTOS"));
         cab.setFont(new Font("Monospaced", Font.BOLD, 13));
         cab.setForeground(new Color(0x7B241C));
         cab.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -132,8 +132,7 @@ public class PanelReportes extends JPanel {
         StringBuilder sb = new StringBuilder();
         if (ranking.isEmpty()) { sb.append("  No hay jugadores registrados."); }
         else for (int i = 0; i < ranking.size(); i++)
-            sb.append(String.format("  %-5s  %-20s  %d pts%n",
-                "#" + (i+1), ranking.get(i).getUsername(), ranking.get(i).getPuntos()));
+            sb.append(String.format("  %-5s  %-20s  %d pts%n","#" + (i+1), ranking.get(i).getUsername(), ranking.get(i).getPuntos()));
         areaRanking.setText(sb.toString());
         areaRanking.setCaretPosition(0);
     }

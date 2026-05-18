@@ -158,13 +158,39 @@ public class PanelCuenta extends JPanel {
         String actual = new String(txtPassActual.getPassword());
         String nuevo  = new String(txtPassNuevo.getPassword());
         if (actual.isEmpty() || nuevo.isEmpty()) { msg(lblCambiarMsg, "Completa ambos campos.", false); return; }
-        if (nuevo.length() != 5) { msg(lblCambiarMsg, "El password debe tener exactamente 5 caracteres.", false); return; }
+        String errorPass = validarPassword(nuevo);
+        if (errorPass != null) { msg(lblCambiarMsg, errorPass, false); return; }
         if (app.getDataStore().cambiarPassword(pl.getUsername(), actual, nuevo)) {
             msg(lblCambiarMsg, "Password cambiado correctamente.", true);
             limpiarCambiar();
         } else {
             msg(lblCambiarMsg, "Password actual incorrecto.", false);
         }
+    }
+
+    /**
+     * Valida que el password cumpla todas las reglas:
+     *   - Exactamente 5 caracteres
+     *   - Al menos una mayúscula
+     *   - Al menos una minúscula
+     *   - Al menos un dígito
+     * Devuelve el mensaje de error, o null si es válido.
+     */
+    private static String validarPassword(String pass) {
+        if (pass.length() != 5)
+            return "El password debe tener exactamente 5 caracteres.";
+        boolean tieneMayuscula = false;
+        boolean tieneMinuscula = false;
+        boolean tieneNumero    = false;
+        for (char c : pass.toCharArray()) {
+            if (Character.isUpperCase(c)) tieneMayuscula = true;
+            if (Character.isLowerCase(c)) tieneMinuscula = true;
+            if (Character.isDigit(c))     tieneNumero    = true;
+        }
+        if (!tieneMayuscula) return "El password debe tener al menos una mayuscula.";
+        if (!tieneMinuscula) return "El password debe tener al menos una minuscula.";
+        if (!tieneNumero)    return "El password debe tener al menos un numero.";
+        return null;
     }
 
     private void accionEliminar() {
@@ -204,7 +230,6 @@ public class PanelCuenta extends JPanel {
         if (lblEliminarMsg  != null) lblEliminarMsg.setText(" ");
     }
 
-    // ── HELPERS UI ────────────────────────────────────────────────────────────
     private JPanel panelBase() {
         JPanel p = new JPanel();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));

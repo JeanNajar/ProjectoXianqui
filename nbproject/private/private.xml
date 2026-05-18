@@ -3,13 +3,12 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/Xiangqi.java</file>
-            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/GameState.java</file>
-            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/MoveValidator.java</file>
-            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/BoardPanel.java</file>
+            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/PiezaPalacio.java</file>
+            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/PiezaAbs.java</file>
+            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/DataStoreImpl.java</file>
+            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/DataStore.java</file>
             <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/PanelInicio.java</file>
-            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/PanelCuenta.java</file>
-            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/PanelReportes.java</file>
+            <file>file:/C:/Users/jeanc/OneDrive/Escritorio/Universidad/Tercer%20Periodo/Laboratorio-2/GitH/xingqiuProjectoProgra/src/xingqiuprojectoprogra/BoardPanel.java</file>
         </group>
     </open-files>
 </project-private>

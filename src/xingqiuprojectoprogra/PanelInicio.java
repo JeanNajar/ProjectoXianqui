@@ -135,7 +135,7 @@ public final class PanelInicio extends JPanel {
         txtRegUser = campoTexto();
         form.add(txtRegUser);
         form.add(Box.createVerticalStrut(14));
-        form.add(labelCampo("Password (exactamente 5 caracteres):"));
+        form.add(labelCampo("Password (5 chars):"));
         form.add(Box.createVerticalStrut(4));
         txtRegPass = campoPass();
         form.add(txtRegPass);
@@ -164,22 +164,36 @@ public final class PanelInicio extends JPanel {
     private void accionLogin() {
         String user = txtLoginUser.getText().trim();
         String pass = new String(txtLoginPass.getPassword()).trim();
-        if (user.isEmpty() || pass.isEmpty()) { msg(lblLoginMsg, "Completa todos los campos.", false); return; }
+        if (user.isEmpty() || pass.isEmpty()) {
+            msg(lblLoginMsg, "Completa todos los campos.", false);
+            return;
+        }
         Player p = app.getDataStore().login(user, pass);
-        if (p == null) { msg(lblLoginMsg, "Usuario o password incorrecto.", false); }
-        else { app.setPlayerLoggeado(p); limpiarLogin(); app.mostrarCarta(Xiangqi.CARTA_PRINCIPAL); }
+        if (p == null) {
+            msg(lblLoginMsg, "Usuario o password incorrecto.", false);
+        } else {
+            app.setPlayerLoggeado(p);
+            limpiarLogin();
+            app.mostrarCarta(Xiangqi.CARTA_PRINCIPAL);
+        }
     }
 
     private void accionRegistro() {
         String user = txtRegUser.getText().trim();
         String pass = new String(txtRegPass.getPassword()).trim();
-        if (user.isEmpty() || pass.isEmpty()) { msg(lblRegMsg, "Completa todos los campos.", false); return; }
-        if (pass.length() != 5) { msg(lblRegMsg, "El password debe tener exactamente 5 caracteres.", false); return; }
-        if (!app.getDataStore().crearPlayer(user, pass)) { msg(lblRegMsg, "Ese username ya existe.", false); return; }
-        Player p = app.getDataStore().login(user, pass);
-        app.setPlayerLoggeado(p);
-        limpiarRegistro();
-        app.mostrarCarta(Xiangqi.CARTA_PRINCIPAL);
+        if (user.isEmpty() || pass.isEmpty()) {
+            msg(lblRegMsg, "Completa todos los campos.", false);
+            return;
+        }
+        try {
+            app.getDataStore().crearPlayer(user, pass);
+            Player p = app.getDataStore().login(user, pass);
+            app.setPlayerLoggeado(p);
+            limpiarRegistro();
+            app.mostrarCarta(Xiangqi.CARTA_PRINCIPAL);
+        } catch (PlayerException ex) {
+            msg(lblRegMsg, ex.getMessage(), false);
+        }
     }
 
     public void actualizar() { limpiarLogin(); limpiarRegistro(); cl.show(interno, "HOME"); }
@@ -189,6 +203,7 @@ public final class PanelInicio extends JPanel {
         if (txtLoginPass != null) txtLoginPass.setText("");
         if (lblLoginMsg  != null) lblLoginMsg.setText(" ");
     }
+
     private void limpiarRegistro() {
         if (txtRegUser != null) txtRegUser.setText("");
         if (txtRegPass != null) txtRegPass.setText("");

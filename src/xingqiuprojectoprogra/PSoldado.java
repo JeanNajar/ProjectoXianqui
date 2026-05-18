@@ -2,7 +2,7 @@ package xingqiuprojectoprogra;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PSoldado implements Pieza {
+public class PSoldado extends PiezaAbs {
 
     @Override
     public List<int[]> getMoves(String[][] board, int row, int col, boolean isRed) {

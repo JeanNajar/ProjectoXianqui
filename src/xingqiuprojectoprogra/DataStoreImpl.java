@@ -7,21 +7,27 @@ public final class DataStoreImpl implements DataStore {
     private static DataStoreImpl instancia;
 
     public static DataStoreImpl getInstance() {
-        if (instancia == null) instancia = new DataStoreImpl();
+        if (instancia == null) {
+            instancia = new DataStoreImpl();
+        }
         return instancia;
     }
 
-    private final ArrayList<Player>     players = new ArrayList<>();
-    private final ArrayList<LogPartida> logs    = new ArrayList<>();
+    private final ArrayList<Player> players = new ArrayList<>();
+    private final ArrayList<LogPartida> logs = new ArrayList<>();
 
     private DataStoreImpl() {}
 
     @Override
-    public final boolean crearPlayer(String username, String password) {
-
-        if (buscarPlayerRecursivo(username, 0) != null) return false;
+    public final void crearPlayer(String username, String password) throws PlayerException {
+        String errorPass = validarPassword(password);
+        if (errorPass != null) {
+            throw new PlayerException(PlayerException.Tipo.PASSWORD_INVALIDO, errorPass);
+        }
+        if (buscarPlayerRecursivo(username, 0) != null) {
+            throw new PlayerException(PlayerException.Tipo.USERNAME_EXISTE, "El username ya existe.");
+        }
         players.add(new Player(username, password));
-        return true;
     }
 
     @Override
@@ -38,8 +44,7 @@ public final class DataStoreImpl implements DataStore {
     }
 
     @Override
-    public final boolean cambiarPassword(String username,
-                                          String passwordActual, String nuevo) {
+    public final boolean cambiarPassword(String username, String passwordActual, String nuevo) {
         Player p = buscarPlayerRecursivo(username, 0);
         if (p == null) return false;
         if (!p.getPassword().equals(passwordActual)) return false;
@@ -58,10 +63,10 @@ public final class DataStoreImpl implements DataStore {
 
     @Override
     public final ArrayList<Player> getRanking() {
-
         ArrayList<Player> activos = new ArrayList<>();
-        for (Player p : players)
+        for (Player p : players) {
             if (p.isActivo()) activos.add(p);
+        }
         ordenarPorPuntosRecursivo(activos, 0);
         return activos;
     }
@@ -75,14 +80,15 @@ public final class DataStoreImpl implements DataStore {
     @Override
     public final ArrayList<Player> getPlayersActivos() {
         ArrayList<Player> activos = new ArrayList<>();
-        for (Player p : players)
+        for (Player p : players) {
             if (p.isActivo()) activos.add(p);
+        }
         return activos;
     }
 
     @Override
     public final void guardarLog(LogPartida log) {
-        logs.add(0, log); 
+        logs.add(0, log);
     }
 
     @Override
@@ -92,23 +98,38 @@ public final class DataStoreImpl implements DataStore {
         return resultado;
     }
 
-    private Player buscarPlayerRecursivo(String username, int indice) {
-        if (indice >= players.size()) return null;                    
-        if (players.get(indice).getUsername().equals(username))
-            return players.get(indice);                               
-        return buscarPlayerRecursivo(username, indice + 1);           
+    private static String validarPassword(String pass) {
+        if (pass.length() != 5)
+            return "El password debe tener exactamente 5 caracteres.";
+        boolean tieneMayuscula = false;
+        boolean tieneMinuscula = false;
+        boolean tieneNumero    = false;
+        for (char c : pass.toCharArray()) {
+            if (Character.isUpperCase(c)) tieneMayuscula = true;
+            if (Character.isLowerCase(c)) tieneMinuscula = true;
+            if (Character.isDigit(c))     tieneNumero    = true;
+        }
+        if (!tieneMayuscula) return "El password debe tener al menos una mayuscula.";
+        if (!tieneMinuscula) return "El password debe tener al menos una minuscula.";
+        if (!tieneNumero)    return "El password debe tener al menos un numero.";
+        return null;
     }
 
-    private void filtrarLogsRecursivo(String username, int indice,
-                                       ArrayList<LogPartida> resultado) {
-        if (indice >= logs.size()) return;                            
+    private Player buscarPlayerRecursivo(String username, int indice) {
+        if (indice >= players.size()) return null;
+        if (players.get(indice).getUsername().equals(username)) return players.get(indice);
+        return buscarPlayerRecursivo(username, indice + 1);
+    }
+
+    private void filtrarLogsRecursivo(String username, int indice, ArrayList<LogPartida> resultado) {
+        if (indice >= logs.size()) return;
         LogPartida log = logs.get(indice);
         if (log.involucra(username)) resultado.add(log);
-        filtrarLogsRecursivo(username, indice + 1, resultado);        
+        filtrarLogsRecursivo(username, indice + 1, resultado);
     }
 
     private void ordenarPorPuntosRecursivo(ArrayList<Player> lista, int pasada) {
-        if (pasada >= lista.size() - 1) return;                       
+        if (pasada >= lista.size() - 1) return;
         for (int i = 0; i < lista.size() - 1 - pasada; i++) {
             if (lista.get(i).getPuntos() < lista.get(i + 1).getPuntos()) {
                 Player tmp = lista.get(i);
@@ -116,6 +137,6 @@ public final class DataStoreImpl implements DataStore {
                 lista.set(i + 1, tmp);
             }
         }
-        ordenarPorPuntosRecursivo(lista, pasada + 1);                 
+        ordenarPorPuntosRecursivo(lista, pasada + 1);
     }
 }

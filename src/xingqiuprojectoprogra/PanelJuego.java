@@ -24,7 +24,6 @@ public class PanelJuego extends JPanel {
     private JLabel  lblIndicadorRojo;
     private JLabel  lblIndicadorNegro;
     private JButton btnRetirar;
-    private JButton btnVolver;
 
     private CapturedBox boxRojo;
     private CapturedBox boxNegro;
@@ -76,14 +75,9 @@ public class PanelJuego extends JPanel {
         btnRetirar = boton("RETIRAR", new Color(0x7B241C));
         btnRetirar.addActionListener(e -> accionRetirar());
 
-        btnVolver = boton("VOLVER AL MENU", new Color(0x3D2010));
-        btnVolver.setVisible(false);
-        btnVolver.addActionListener(e -> app.mostrarCarta(Xiangqi.CARTA_PRINCIPAL));
-
         derecha.add(lblIndicadorNegro);
         derecha.add(Box.createHorizontalStrut(12));
         derecha.add(btnRetirar);
-        derecha.add(btnVolver);
 
         bar.add(lblIndicadorRojo, BorderLayout.WEST);
         bar.add(lblTurno,         BorderLayout.CENTER);
@@ -99,7 +93,6 @@ public class PanelJuego extends JPanel {
             BorderFactory.createMatteBorder(0, 2, 0, 0, COLOR_ORO),
             BorderFactory.createEmptyBorder(16, 10, 16, 10)
         ));
-
         side.setPreferredSize(new Dimension(168, 0));
 
         JLabel titLateral = new JLabel("CAPTURADAS", SwingConstants.CENTER);
@@ -162,7 +155,6 @@ public class PanelJuego extends JPanel {
         lblTurno.setForeground(new Color(0xE74C3C));
 
         btnRetirar.setVisible(true);
-        btnVolver.setVisible(false);
 
         actualizarContador();
         board.repaint();
@@ -199,16 +191,17 @@ public class PanelJuego extends JPanel {
         app.getDataStore().guardarLog(log);
         app.getDataStore().registrarVictoria(usernameGanador);
 
-        if (usernameGanador.equals(jugador1.getUsername())) jugador1.sumarPuntos(3);
-        else jugador2.sumarPuntos(3);
-
-        lblTurno.setText(log.getResultado());
-        lblTurno.setForeground(new Color(0xF1C40F));
-
-        btnRetirar.setVisible(false);
-        btnVolver.setVisible(true);
         actualizarContador();
         board.repaint();
+
+        String motivo  = porRetiro ? "por retiro" : "rey capturado";
+        String mensaje =
+            "\u00a1" + usernameGanador + " gana!\n" +
+            "Motivo: " + motivo + "\n\n" +
+            "+ 3 puntos para " + usernameGanador;
+        JOptionPane.showMessageDialog(
+            this, mensaje, "Fin de la partida", JOptionPane.PLAIN_MESSAGE);
+        app.mostrarCarta(Xiangqi.CARTA_PRINCIPAL);
     }
 
     private JButton boton(String t, Color c) {
@@ -224,26 +217,26 @@ public class PanelJuego extends JPanel {
 
     static class CapturedBox extends JPanel {
 
-        private static final int PIEZA_SIZE = 32;  
-        private static final int COLS       = 4;   
-        private static final int GAP        = 5;   
-        private static final int PAD_H      = 8;   
-        private static final int PAD_V      = 8;   
-        private static final int TITULO_H   = 26;  
+        private static final int PIEZA_SIZE = 32;
+        private static final int COLS       = 4;
+        private static final int GAP        = 5;
+        private static final int PAD_H      = 8;
+        private static final int PAD_V      = 8;
+        private static final int TITULO_H   = 26;
 
         private static final Map<String, String> SIM_A_FILE = new HashMap<>();
         static {
-            SIM_A_FILE.put("\u5e25", "general");   
-            SIM_A_FILE.put("\u5c07", "general");   
-            SIM_A_FILE.put("\u4ed5", "advisor");   
-            SIM_A_FILE.put("\u58eb", "advisor");   
-            SIM_A_FILE.put("\u76f8", "ele");        
-            SIM_A_FILE.put("\u8c61", "ele");        
-            SIM_A_FILE.put("\u99ac", "horse");      
-            SIM_A_FILE.put("\u8eca", "chariot");    
-            SIM_A_FILE.put("\u70ae", "cannon");     
-            SIM_A_FILE.put("\u5175", "soldier");    
-            SIM_A_FILE.put("\u5352", "soldier");    
+            SIM_A_FILE.put("\u5e25", "general");
+            SIM_A_FILE.put("\u5c07", "general");
+            SIM_A_FILE.put("\u4ed5", "advisor");
+            SIM_A_FILE.put("\u58eb", "advisor");
+            SIM_A_FILE.put("\u76f8", "ele");
+            SIM_A_FILE.put("\u8c61", "ele");
+            SIM_A_FILE.put("\u99ac", "horse");
+            SIM_A_FILE.put("\u8eca", "chariot");
+            SIM_A_FILE.put("\u70ae", "cannon");
+            SIM_A_FILE.put("\u5175", "soldier");
+            SIM_A_FILE.put("\u5352", "soldier");
         }
 
         private static final Map<String, BufferedImage> CACHE = new HashMap<>();
@@ -286,7 +279,7 @@ public class PanelJuego extends JPanel {
                 if (f.exists()) {
                     CACHE.put(codigo, ImageIO.read(f));
                 }
-            } catch (Exception ex) {  }
+            } catch (Exception ex) {}
         }
 
         void setPiezas(ArrayList<String> lista) {
@@ -335,9 +328,9 @@ public class PanelJuego extends JPanel {
 
             g2.setFont(new Font("Serif", Font.BOLD, 12));
             g2.setColor(colorTitulo);
-            FontMetrics fmT   = g2.getFontMetrics();
-            String texTitulo  = titulo + "  (" + piezas.size() + ")";
-            int    titW       = fmT.stringWidth(texTitulo);
+            FontMetrics fmT  = g2.getFontMetrics();
+            String texTitulo = titulo + "  (" + piezas.size() + ")";
+            int titW         = fmT.stringWidth(texTitulo);
             g2.drawString(texTitulo, (w - titW) / 2, PAD_V + fmT.getAscent());
 
             int sepY = PAD_V + TITULO_H - 4;
@@ -372,37 +365,29 @@ public class PanelJuego extends JPanel {
                 int cx   = x + PIEZA_SIZE / 2;
                 int cy   = y + PIEZA_SIZE / 2;
 
-                String codigo = piezas.get(i);           
+                String codigo = piezas.get(i);
                 BufferedImage img = CACHE.get(codigo);
 
                 if (img != null) {
-
                     g2.setColor(new Color(0, 0, 0, 70));
                     g2.fillOval(x + 2, y + 2, PIEZA_SIZE, PIEZA_SIZE);
-
                     g2.drawImage(img, x, y, PIEZA_SIZE, PIEZA_SIZE, null);
-
                 } else {
-
-                    boolean isRed   = codigo.startsWith("R");
-                    String  simbolo = codigo.length() > 1 ? codigo.substring(1) : codigo;
+                    boolean isRed  = codigo.startsWith("R");
+                    String simbolo = codigo.length() > 1 ? codigo.substring(1) : codigo;
                     Color fill   = isRed ? new Color(0xC05020) : new Color(0x1A1A35);
                     Color border = isRed ? new Color(0x7A2010) : new Color(0x000010);
                     Color textC  = isRed ? new Color(0xF8C060) : new Color(0xD4C090);
 
                     g2.setColor(new Color(0, 0, 0, 70));
                     g2.fillOval(x + 2, y + 2, PIEZA_SIZE, PIEZA_SIZE);
-
                     g2.setColor(border);
                     g2.fillOval(x, y, PIEZA_SIZE, PIEZA_SIZE);
-
                     g2.setColor(fill);
                     g2.fillOval(x + 1, y + 1, PIEZA_SIZE - 2, PIEZA_SIZE - 2);
-
                     g2.setColor(new Color(textC.getRed(), textC.getGreen(), textC.getBlue(), 80));
                     g2.setStroke(new BasicStroke(0.8f));
                     g2.drawOval(x + 4, y + 4, PIEZA_SIZE - 8, PIEZA_SIZE - 8);
-
                     g2.setFont(fontFb);
                     g2.setColor(textC);
                     int sw = fmFb.stringWidth(simbolo);

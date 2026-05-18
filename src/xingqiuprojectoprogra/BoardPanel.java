@@ -20,19 +20,7 @@ public class BoardPanel extends JPanel {
     static final int MARGIN = 56;
     static final int PR     = 28;
 
-    static final Color C_WOOD_LT = new Color(0xE8C888);
-    static final Color C_WOOD_DK = new Color(0xC4924A);
-    static final Color C_LINE    = new Color(0x7B5320);
-    static final Color C_RIVER1  = new Color(0x4A7FA5);
-    static final Color C_RIVER2  = new Color(0x2D6A8E);
-    static final Color C_RED_F   = new Color(0xC0392B);
-    static final Color C_RED_B   = new Color(0x7B241C);
-    static final Color C_BLK_F   = new Color(0x1A1A2E);
-    static final Color C_BLK_B   = new Color(0x000000);
-    static final Color C_SELECT  = new Color(0xF1C40F);   
-    static final Color C_CAPTURE = new Color(0xE74C3C);   
-    static final Color C_KING    = new Color(0x8E44AD);   
-    static final Color C_CHECK   = new Color(0xFF4500);
+    private static Color C(BoardColors e) { return e.color; }
 
     private final Map<String, BufferedImage> PLogos = new HashMap<>();
 
@@ -122,7 +110,6 @@ public class BoardPanel extends JPanel {
                         boolean rojoFueCap = reyRojoAntes && !reyExiste("R帥");
                         juegoCallback.onReyCapturado(rojoFueCap);
                     }
-
                     if (juegoCallback != null) juegoCallback.actualizarContador();
                 } else {
                     clearSelection();
@@ -166,7 +153,7 @@ public class BoardPanel extends JPanel {
         int bw = CELL*(COLS-1)+64, bh = CELL*(ROWS-1)+64;
         g2.setColor(new Color(0,0,0,120));
         g2.fillRoundRect(bx+6,by+8,bw,bh,16,16);
-        g2.setPaint(new GradientPaint(bx,by,C_WOOD_LT,bx+bw,by+bh,C_WOOD_DK));
+        g2.setPaint(new GradientPaint(bx,by,C(BoardColors.WOOD_LT),bx+bw,by+bh,C(BoardColors.WOOD_DK)));
         g2.fillRoundRect(bx,by,bw,bh,14,14);
         g2.setStroke(new BasicStroke(0.6f));
         for (int i = 0; i < bh; i+=9) {
@@ -179,7 +166,7 @@ public class BoardPanel extends JPanel {
     }
 
     private void drawGrid(Graphics2D g2) {
-        g2.setColor(C_LINE);
+        g2.setColor(C(BoardColors.LINE));
         g2.setStroke(new BasicStroke(1.6f));
         for (int r = 0; r < ROWS; r++)
             g2.drawLine(MARGIN, MARGIN+r*CELL, MARGIN+(COLS-1)*CELL, MARGIN+r*CELL);
@@ -193,14 +180,14 @@ public class BoardPanel extends JPanel {
     private void drawPalace(Graphics2D g2, int startRow) {
         int x1=MARGIN+3*CELL,x2=MARGIN+5*CELL;
         int y1=MARGIN+startRow*CELL,y2=MARGIN+(startRow+2)*CELL;
-        g2.setColor(C_LINE); g2.setStroke(new BasicStroke(1.6f));
+        g2.setColor(C(BoardColors.LINE)); g2.setStroke(new BasicStroke(1.6f));
         g2.drawLine(x1,y1,x2,y2); g2.drawLine(x2,y1,x1,y2);
     }
 
     private void drawRiver(Graphics2D g2) {
         int rx=MARGIN, ry=MARGIN+4*CELL+5;
         int rw=(COLS-1)*CELL, rh=CELL-10;
-        g2.setPaint(new GradientPaint(rx,ry,C_RIVER1,rx,ry+rh,C_RIVER2));
+        g2.setPaint(new GradientPaint(rx,ry,C(BoardColors.RIVER1),rx,ry+rh,C(BoardColors.RIVER2)));
         g2.fillRect(rx,ry,rw,rh);
         g2.setColor(new Color(0xA8D8EA,true)); g2.setStroke(new BasicStroke(1.3f));
         for (int wx=rx+8; wx<rx+rw-10; wx+=28) {
@@ -213,36 +200,39 @@ public class BoardPanel extends JPanel {
         if (selRow == -1) return;
 
         int sx = MARGIN+selCol*CELL, sy = MARGIN+selRow*CELL;
-        g2.setColor(new Color(241,196,15,90));
+
+        g2.setColor(C(BoardColors.SEL_FILL));
         g2.fillOval(sx-PR-5, sy-PR-5, (PR+5)*2, (PR+5)*2);
-        g2.setColor(C_SELECT);
-        g2.setStroke(new BasicStroke(2.8f));
+        g2.setColor(C(BoardColors.SELECT));
+        g2.setStroke(new BasicStroke(3.2f));
         drawCornerMarkers(g2, sx, sy, PR+3, 13);
 
         for (int[] m : validMoves) {
             int cx = MARGIN+m[1]*CELL, cy = MARGIN+m[0]*CELL;
             String dest = game.board[m[0]][m[1]];
             boolean esCaptura = dest != null;
-
             boolean esRey = "R帥".equals(dest) || "B將".equals(dest);
 
             if (esRey) {
 
-                g2.setColor(new Color(142,68,173,80));
+                g2.setColor(C(BoardColors.KING_FILL));
                 g2.fillOval(cx-PR-5, cy-PR-5, (PR+5)*2, (PR+5)*2);
-                g2.setColor(new Color(142,68,173));
-                g2.setStroke(new BasicStroke(3.5f));
+                g2.setColor(C(BoardColors.KING_BORDER));
+                g2.setStroke(new BasicStroke(4.5f));
                 g2.drawOval(cx-PR-5, cy-PR-5, (PR+5)*2, (PR+5)*2);
-
-                g2.drawLine(cx-PR-5, cy-PR-5, cx-PR+5, cy-PR-5);
-                g2.drawLine(cx-PR-5, cy-PR-5, cx-PR-5, cy-PR+5);
+                g2.setStroke(new BasicStroke(2.5f));
+                g2.drawLine(cx-14, cy, cx+14, cy);
+                g2.drawLine(cx, cy-14, cx, cy+14);
             } else if (esCaptura) {
 
-                g2.setColor(new Color(231,76,60,60));
-                g2.fillOval(cx-PR-4, cy-PR-4, (PR+4)*2, (PR+4)*2);
-                g2.setColor(new Color(231,76,60,200));
-                g2.setStroke(new BasicStroke(3f));
-                g2.drawOval(cx-PR-4, cy-PR-4, (PR+4)*2, (PR+4)*2);
+                g2.setColor(C(BoardColors.CAP_FILL));
+                g2.fillOval(cx-PR-5, cy-PR-5, (PR+5)*2, (PR+5)*2);
+                g2.setColor(C(BoardColors.CAP_BORDER));
+                g2.setStroke(new BasicStroke(4.5f));
+                g2.drawOval(cx-PR-5, cy-PR-5, (PR+5)*2, (PR+5)*2);
+                g2.setColor(C(BoardColors.CAP_INNER));
+                g2.setStroke(new BasicStroke(2.0f));
+                g2.drawOval(cx-PR+1, cy-PR+1, (PR-1)*2, (PR-1)*2);
             } else {
 
                 g2.setColor(new Color(46,204,113,190));
@@ -281,9 +271,10 @@ public class BoardPanel extends JPanel {
         int size = CELL-4;
         int x=cx-size/2, y=cy-size/2;
         if (selected) {
-            g2.setColor(new Color(241,196,15,210));
-            g2.setStroke(new BasicStroke(4f));
-            g2.drawOval(x-3,y-3,size+6,size+6);
+
+            g2.setColor(C(BoardColors.SEL_RING));
+            g2.setStroke(new BasicStroke(4.5f));
+            g2.drawOval(x-4, y-4, size+8, size+8);
         }
         g2.drawImage(img, x, y, size, size, null);
     }
@@ -291,11 +282,11 @@ public class BoardPanel extends JPanel {
     private void drawPieceClasica(Graphics2D g2, String code, int cx, int cy, boolean selected) {
         boolean isRed = code.startsWith("R");
         String sym = code.substring(1);
-        Color fill  = isRed ? C_RED_F : C_BLK_F;
-        Color border= isRed ? C_RED_B : C_BLK_B;
+        Color fill  = isRed ? C(BoardColors.RED_F) : C(BoardColors.BLK_F);
+        Color border= isRed ? C(BoardColors.RED_B) : C(BoardColors.BLK_B);
         Color textC = isRed ? new Color(0xF8E8C0) : new Color(0xD4A96A);
 
-        g2.setColor(selected ? C_SELECT : border);
+        g2.setColor(selected ? C(BoardColors.SELECT) : border);
         g2.fillOval(cx-PR, cy-PR, PR*2, PR*2);
         if (selected) { g2.setStroke(new BasicStroke(2.5f)); g2.drawOval(cx-PR-1,cy-PR-1,PR*2+2,PR*2+2); }
 
@@ -320,8 +311,8 @@ public class BoardPanel extends JPanel {
         String[] ar = {"9","8","7","6","5","4","3","2","1"};
         for (int c = 0; c < COLS; c++) {
             int x = MARGIN+c*CELL;
-            g2.setColor(C_BLK_F); g2.drawString(cn[c], x-fm.stringWidth(cn[c])/2, MARGIN-22);
-            g2.setColor(C_RED_F); g2.drawString(ar[c], x-fm.stringWidth(ar[c])/2, MARGIN+(ROWS-1)*CELL+38);
+            g2.setColor(C(BoardColors.BLK_F)); g2.drawString(cn[c], x-fm.stringWidth(cn[c])/2, MARGIN-22);
+            g2.setColor(C(BoardColors.RED_F)); g2.drawString(ar[c], x-fm.stringWidth(ar[c])/2, MARGIN+(ROWS-1)*CELL+38);
         }
     }
 }
